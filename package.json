@@ -2,7 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "mise run dev",
     "build": "vp build",
     "build:ssr": "vp build && vp build --ssr",
     "ssr": "node bootstrap/ssr/app.js",

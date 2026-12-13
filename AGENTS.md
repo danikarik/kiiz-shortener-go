@@ -18,6 +18,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 
 ## Commands
 
+- Run the app: `mise run dev` (server, queue worker, scheduler and Vite; there is no `laravel dev` script)
 - Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
 - Vet Go: `go vet ./...`

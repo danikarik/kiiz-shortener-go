@@ -1,34 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# kiiz-shortener-go
 
-## About Laravel
+A URL shortener built with [Laravel for Go](https://laravel.com/go/docs) (v0.3, beta) and an Inertia + React + Tailwind frontend. Postgres stores the links. Redis or Valkey caches redirects, counts clicks, rate-limits link creation and backs the queue, cache and sessions. Every setting comes from environment variables, so the same repository runs on any platform.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+> Work in progress: the shortener is being built on top of the Laravel for Go scaffold.
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [mise](https://mise.jdx.dev), which installs Go, Node and pnpm from `mise.toml`
+- Docker, for the local Postgres and Valkey in `docker-compose.yml`
+- The [Laravel CLI](https://laravel.com/go/docs/installation) (`laravel`), which the database tasks use
 
-## Learning Laravel
+## Getting started
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+Install the tools and dependencies:
 
-## Code of Conduct
+```bash
+mise install
+mise run packages
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create your `.env` and an application key:
 
-## Security Vulnerabilities
+```bash
+cp .env.example .env
+laravel key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Point `.env` at the local services. Compose publishes Postgres on port 5433 and Valkey on port 6380:
+
+```ini
+DATABASE_URL=postgres://shortener:shortener@127.0.0.1:5433/shortener
+REDIS_URL=redis://127.0.0.1:6380
+
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+SESSION_DRIVER=redis
+```
+
+Start Postgres and Valkey, then run the migrations:
+
+```bash
+mise run db:prepare
+```
+
+Start the app:
+
+```bash
+mise run dev
+```
+
+This runs the server, queue worker, scheduler and Vite together. The app is at http://127.0.0.1:8000. Press Ctrl+C to stop everything. This project uses `mise run dev` instead of `laravel dev`, so `package.json` has no `dev` script.
+
+## Tasks
+
+| Task | What it does |
+| --- | --- |
+| `mise run packages` | Install Go modules and pnpm dependencies |
+| `mise run dev` | Run the server, queue worker, scheduler and Vite, rebuilding on changes |
+| `mise run db:prepare` | Start Postgres and Valkey, create the database if missing, then migrate |
+| `mise run db:fresh` | Drop every table, run every migration and seed |
+| `mise run test` | Run the Go tests (`-v` for verbose, `-- <flags>` for extra `go test` flags) |
+| `mise run fmt` | Format Go with gofmt and everything else with Oxfmt |
+| `mise run lint` | Vet Go and lint the frontend with Oxlint and tsc |
+| `mise run accessories:up` | Start Postgres and Valkey |
+| `mise run accessories:down` | Stop Postgres and Valkey, keeping their data |
+| `mise run accessories:remove` | Stop Postgres and Valkey and delete their data |
+
+Run `mise tasks` to list them all.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | The Postgres database that stores the links |
+| `REDIS_URL` | The Redis or Valkey server |
+| `REDIS_DB` / `REDIS_CACHE_DB` | The Redis databases for app data and for the cache (default 0 and 1) |
+| `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` | Set to `redis` to keep the cache, queue and sessions in Redis |
+| `SERVER_HOST` / `SERVER_PORT` | The address the server listens on (default `127.0.0.1:8000`) |
+
+`.env.example` lists every setting the scaffold reads.
 
 ## License
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+[MIT](LICENSE.md)
