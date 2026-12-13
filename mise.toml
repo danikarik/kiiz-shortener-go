@@ -30,11 +30,11 @@ run = "go tool air"
 
 [tasks."dev:queue"]
 description = "Run the queue worker, rebuilding on Go and .env changes"
-run = "go tool air -tmp_dir storage/framework/air-queue -build.args_bin queue:work"
+run = "go tool air -tmp_dir storage/framework/air-queue -build.entrypoint ./storage/framework/air-queue/main -build.args_bin queue:work"
 
 [tasks."dev:schedule"]
 description = "Run the scheduler every minute, rebuilding on Go and .env changes"
-run = "go tool air -tmp_dir storage/framework/air-schedule -build.args_bin schedule:work"
+run = "go tool air -tmp_dir storage/framework/air-schedule -build.entrypoint ./storage/framework/air-schedule/main -build.args_bin schedule:work"
 
 [tasks."dev:vite"]
 description = "Run Vite's dev server"
