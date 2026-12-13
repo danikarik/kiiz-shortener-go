@@ -1,0 +1,70 @@
+[env]
+_.file = ".env"
+
+[tools]
+go = "1.27.5"
+node = "26.15.0"
+pnpm = "12.21.0"
+
+[tasks.packages]
+description = "Install Go modules and pnpm dependencies"
+run = ["go mod download", "pnpm install"]
+
+[tasks."db:prepare"]
+description = "Create the development database if missing, then migrate"
+depends = ["accessories:up"]
+run = "laravel migrate --force"
+
+[tasks."db:fresh"]
+description = "Drop every table, run every migration and seed"
+depends = ["accessories:up"]
+run = "laravel migrate:fresh --seed"
+
+[tasks.dev]
+description = "Run the app, queue worker, scheduler and Vite"
+depends = ["dev:server", "dev:queue", "dev:schedule", "dev:vite"]
+
+[tasks."dev:server"]
+description = "Serve the app, rebuilding on Go and .env changes"
+run = "go tool air"
+
+[tasks."dev:queue"]
+description = "Run the queue worker, rebuilding on Go and .env changes"
+run = "go tool air -tmp_dir storage/framework/air-queue -build.args_bin queue:work"
+
+[tasks."dev:schedule"]
+description = "Run the scheduler every minute, rebuilding on Go and .env changes"
+run = "go tool air -tmp_dir storage/framework/air-schedule -build.args_bin schedule:work"
+
+[tasks."dev:vite"]
+description = "Run Vite's dev server"
+run = "pnpm exec vp dev"
+
+[tasks.test]
+description = "Run the Go tests"
+depends = ["accessories:up"]
+usage = '''
+flag "-v --verbose" help="Show each test's output"
+arg "[args]" var=#true help="Extra go test flags, such as -run Links"
+'''
+run = 'go test -count=1 ${usage_verbose:+-v} ${usage_args:-} ./...'
+
+[tasks.fmt]
+description = "Format Go with gofmt and everything else with Oxfmt"
+run = ["go fmt ./...", "pnpm exec vp fmt"]
+
+[tasks.lint]
+description = "Vet Go and lint the frontend with Oxlint and tsc"
+run = ["go vet ./...", "pnpm exec vp lint", "pnpm run types:check"]
+
+[tasks."accessories:up"]
+description = "Start local Postgres and Valkey (docker-compose.yml)"
+run = "docker compose up -d --wait"
+
+[tasks."accessories:down"]
+description = "Stop local Postgres and Valkey, keeping their data"
+run = "docker compose down"
+
+[tasks."accessories:remove"]
+description = "Stop local Postgres and Valkey and delete their data volumes"
+run = "docker compose down --volumes"

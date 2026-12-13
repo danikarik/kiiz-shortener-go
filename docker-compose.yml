@@ -1,0 +1,35 @@
+name: kiiz-shortener-go
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-shortener}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shortener}
+      POSTGRES_DB: ${DB_DATABASE:-shortener}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USERNAME:-shortener} -d ${DB_DATABASE:-shortener}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  valkey:
+    image: valkey/valkey:9.1.3
+    command: valkey-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres_data:
+  valkey_data:

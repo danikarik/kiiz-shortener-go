@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "hverlin.mise-vscode",
+    "golang.go",
+    "VoidZero.vite-plus-extension-pack",
+    "bradlc.vscode-tailwindcss"
+  ],
+  "unwantedRecommendations": ["esbenp.prettier-vscode"]
+}
