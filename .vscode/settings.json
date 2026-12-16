@@ -4,6 +4,9 @@
   "[go]": {
     "editor.defaultFormatter": "golang.go"
   },
+  "gopls": {
+    "formatting.local": "app"
+  },
   "[json]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
