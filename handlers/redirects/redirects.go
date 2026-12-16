@@ -1,22 +1,22 @@
 package redirects
 
 import (
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/models"
 )
 
 func Show(r *web.Request) *web.Response {
-	link, err := model.FromRoute[models.Link](r, "link")
+	slug := r.PathValue("slug")
+
+	url, err := actions.FindURL(r, slug)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := actions.RecordClick(r, link.Slug); err != nil {
+	if err := actions.RecordClick(r, slug); err != nil {
 		r.Report(err)
 	}
 
-	return web.Redirect(link.URL)
+	return web.Redirect(url)
 }

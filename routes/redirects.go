@@ -8,7 +8,7 @@ import (
 )
 
 func Redirects(route *routing.Router, cfg *config.Config) {
-	route.Get("/s/{link:slug}", redirects.Show).
-		Where("link", routing.AlphaNumeric).
+	route.Get("/s/{slug}", redirects.Show).
+		Where("slug", routing.AlphaNumeric).
 		Name("redirects.show")
 }
