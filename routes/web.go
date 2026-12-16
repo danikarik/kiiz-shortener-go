@@ -11,10 +11,14 @@ import (
 	"app/handlers/links"
 )
 
+// limitLinkCreation is shared by the form and the API, so neither is a way
+// around the other's limit.
+var limitLinkCreation = middleware.ThrottlePerMinute(10).WithBucket("links.create")
+
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", links.Index).Name("links.index")
 	route.Post("/links", links.Store).
-		Middleware(middleware.ThrottlePerMinute(10).WithBucket("links.create")).
+		Middleware(limitLinkCreation).
 		Name("links.store")
 	route.Get("/links/{link:slug}", links.Show).
 		Where("link", routing.AlphaNumeric).
