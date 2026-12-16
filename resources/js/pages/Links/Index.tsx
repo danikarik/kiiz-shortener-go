@@ -58,8 +58,8 @@ export default function Index({ links }: Props) {
           <ul className="flex flex-col divide-y">
             {links.map((link) => (
               <li key={link.id} className="flex flex-col py-3">
-                <a href={`/${link.slug}`} className="font-mono">
-                  /{link.slug}
+                <a href={`/s/${link.slug}`} className="font-mono">
+                  /s/{link.slug}
                 </a>
                 <span className="truncate text-sm text-gray-500">{link.url}</span>
               </li>

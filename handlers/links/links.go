@@ -41,7 +41,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Short link created: /"+link.Slug)
+	inertia.Flash(r, "toast", "Short link created: /s/"+link.Slug)
 
 	return web.RedirectRoute("links.index")
 }

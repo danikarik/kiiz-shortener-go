@@ -26,6 +26,7 @@ func Options() laravel.Options {
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
+			Bare:     routes.Redirects,
 			Channels: routes.Channels,
 			Health:   "/up",
 		},
