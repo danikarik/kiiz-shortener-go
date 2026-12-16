@@ -3,6 +3,7 @@ package feature_test
 import (
 	"net/url"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 
@@ -58,4 +59,21 @@ func TestAnUnknownLinkHasNoStatsPage(t *testing.T) {
 	client := tests.New(t)
 
 	client.Get("/links/missing1").AssertNotFound()
+}
+
+func TestCreatingLinksIsLimitedPerIP(t *testing.T) {
+	client := tests.New(t)
+	form := url.Values{"url": {"https://laravel.com"}}
+
+	for range 10 {
+		client.Post("/links", form).AssertRedirect("/")
+	}
+
+	client.Post("/links", form).AssertTooManyRequests()
+	client.WithIP("203.0.113.7").Post("/links", form).AssertRedirect("/")
+	client.AssertDatabaseCount("links", 11)
+
+	client.Travel(time.Minute)
+
+	client.Post("/links", form).AssertRedirect("/")
 }
