@@ -1,6 +1,6 @@
-import { Form, Head, usePage } from "@inertiajs/react"
+import { Form, Head, Link, usePage } from "@inertiajs/react"
 
-interface Link {
+interface ShortLink {
   id: number
   slug: string
   url: string
@@ -9,7 +9,7 @@ interface Link {
 }
 
 interface Props {
-  links: Link[]
+  links: ShortLink[]
 }
 
 export default function Index({ links }: Props) {
@@ -62,6 +62,9 @@ export default function Index({ links }: Props) {
                   /s/{link.slug}
                 </a>
                 <span className="truncate text-sm text-gray-500">{link.url}</span>
+                <Link href={`/links/${link.slug}`} className="text-sm text-blue-600 hover:underline">
+                  {link.clicks} clicks · stats
+                </Link>
               </li>
             ))}
           </ul>

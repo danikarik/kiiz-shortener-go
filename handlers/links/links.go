@@ -30,6 +30,15 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Links/Index", inertia.Props{"links": links})
 }
 
+func Show(r *web.Request) *web.Response {
+	link, err := model.FromRoute[models.Link](r, "link")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Links/Show", inertia.Props{"link": link})
+}
+
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[NewLink]()
 	if err != nil {

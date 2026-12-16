@@ -42,3 +42,20 @@ func TestShorteningRequiresAnHTTPURL(t *testing.T) {
 
 	client.AssertDatabaseCount("links", 0)
 }
+
+func TestALinkHasAStatsPage(t *testing.T) {
+	client := tests.New(t)
+	link := client.Create(factories.Link)
+
+	client.Get("/links/"+link.Slug).
+		AssertOK().
+		AssertInertia("Links/Show").
+		AssertProp("link.url", link.URL).
+		AssertProp("link.clicks", 0)
+}
+
+func TestAnUnknownLinkHasNoStatsPage(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/links/missing1").AssertNotFound()
+}
