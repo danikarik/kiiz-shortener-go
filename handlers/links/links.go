@@ -27,12 +27,24 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	pending := make([]*models.Link, len(links))
+	for i := range links {
+		pending[i] = &links[i]
+	}
+	if err := actions.AddPendingClicks(r, pending...); err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Links/Index", inertia.Props{"links": links})
 }
 
 func Show(r *web.Request) *web.Response {
 	link, err := model.FromRoute[models.Link](r, "link")
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := actions.AddPendingClicks(r, &link); err != nil {
 		return web.Fail(err)
 	}
 

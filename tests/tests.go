@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/redis"
 
 	"app/bootstrap"
 )
@@ -21,6 +22,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"MAIL_MAILER":          "log",
 			"OTEL_SDK_DISABLED":    "true",
 			"QUEUE_CONNECTION":     "sync",
+			"REDIS_DB":             "14",
+			"REDIS_CACHE_DB":       "15",
 			"SEARCH_ENGINE":        "database",
 			"SESSION_DRIVER":       "memory",
 			"SMS_SENDER":           "log",
@@ -29,5 +32,10 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 		laraveltest.RefreshDatabase,
 	}, with...)
 
-	return laraveltest.New(t, bootstrap.Options(), with...)
+	client := laraveltest.New(t, bootstrap.Options(), with...)
+	if err := redis.From(client.Context()).FlushDB(client.Context()).Err(); err != nil {
+		t.Fatalf("flush the test Redis database (is Valkey running?): %v", err)
+	}
+
+	return client
 }
