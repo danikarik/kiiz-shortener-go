@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	kiiz "github.com/seithq/kiiz-laravel-go"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -23,6 +24,8 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Packages: []laravel.Package{kiiz.New()},
+
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
