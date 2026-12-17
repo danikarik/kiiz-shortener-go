@@ -2,7 +2,9 @@ package feature_test
 
 import (
 	"testing"
+	"time"
 
+	"go.laravel.com/cache"
 	"go.laravel.com/db"
 	"go.laravel.com/redis"
 
@@ -38,6 +40,28 @@ func TestSyncingRetriesClicksLeftByAFailedSync(t *testing.T) {
 
 	client.Attempt(jobs.SyncClicks{}).AssertSucceeded()
 	client.AssertDatabaseHas("links", db.Values{"slug": link.Slug, "clicks": 4})
+}
+
+func TestSyncingSkipsWhileAnotherSyncIsRunning(t *testing.T) {
+	client := tests.New(t)
+	link := client.Create(factories.Link)
+	ctx := client.Context()
+	redis.From(ctx).HSet(ctx, "links:syncing-clicks", link.Slug, 3)
+
+	running := cache.Lock("links:sync-clicks", time.Minute)
+	if _, err := running.Acquire(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Attempt(jobs.SyncClicks{}).AssertSucceeded()
+	client.AssertDatabaseHas("links", db.Values{"slug": link.Slug, "clicks": 0})
+
+	if _, err := running.Release(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Attempt(jobs.SyncClicks{}).AssertSucceeded()
+	client.AssertDatabaseHas("links", db.Values{"slug": link.Slug, "clicks": 3})
 }
 
 func TestSyncingWithNoClicksDoesNothing(t *testing.T) {
