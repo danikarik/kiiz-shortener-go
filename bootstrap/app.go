@@ -25,6 +25,7 @@ import (
 func Options() laravel.Options {
 	return laravel.Options{
 		Packages: []laravel.Package{kiiz.New()},
+
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
