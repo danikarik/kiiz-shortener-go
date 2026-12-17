@@ -1,8 +1,6 @@
 # kiiz-shortener-go
 
-A URL shortener built with [Laravel for Go](https://laravel.com/go/docs) (v0.3, beta) and an Inertia + React + Tailwind frontend. Postgres stores the links. Redis or Valkey caches redirects, counts clicks, rate-limits link creation and backs the queue, cache and sessions. Every setting comes from environment variables, so the same repository runs on any platform.
-
-> Work in progress: the shortener is being built on top of the Laravel for Go scaffold.
+A URL shortener built with [Laravel for Go](https://laravel.com/go/docs) (v0.4, beta) and an Inertia + React + Tailwind frontend. Postgres stores the links. Redis or Valkey caches redirects, counts clicks, rate-limits link creation and backs the queue, cache and sessions. Every setting comes from environment variables, so the same repository runs on any platform.
 
 ## Requirements
 
@@ -77,8 +75,19 @@ Run `mise tasks` to list them all.
 | `REDIS_DB` / `REDIS_CACHE_DB` | The Redis databases for app data and for the cache (default 0 and 1) |
 | `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` | Set to `redis` to keep the cache, queue and sessions in Redis |
 | `SERVER_HOST` / `SERVER_PORT` | The address the server listens on (default `127.0.0.1:8000`) |
+| `KIIZ_CLOUD` | Set to `true` on [Kiiz](https://kiiz.cloud) so the app trusts Kiiz's load balancer |
+| `KIIZ_TRUSTED_PROXIES` | Optional on Kiiz: the proxy networks to trust, comma-separated (default `*`) |
 
 `.env.example` lists every setting the scaffold reads.
+
+### Behind a load balancer
+
+The app needs to trust its load balancer, so that rate limits count each visitor's IP and `short_url` uses the scheme visitors requested.
+
+- **Laravel Cloud:** nothing to set. Laravel trusts Cloud's proxy on its own.
+- **Kiiz:** set `KIIZ_CLOUD=true`, and set `APP_URL` to the app's public URL. The [kiiz-laravel-go](https://github.com/seithq/kiiz-laravel-go) package, installed in `bootstrap/app.go`, does the rest. Don't set `LARAVEL_CLOUD=true` there.
+
+Locally, leave both unset.
 
 ## License
 
