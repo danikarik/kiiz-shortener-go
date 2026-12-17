@@ -75,8 +75,6 @@ Run `mise tasks` to list them all.
 | `REDIS_DB` / `REDIS_CACHE_DB` | The Redis databases for app data and for the cache (default 0 and 1) |
 | `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` | Set to `redis` to keep the cache, queue and sessions in Redis |
 | `SERVER_HOST` / `SERVER_PORT` | The address the server listens on (default `127.0.0.1:8000`) |
-| `KIIZ_CLOUD` | Set to `true` on [Kiiz](https://kiiz.cloud) so the app trusts Kiiz's load balancer |
-| `KIIZ_TRUSTED_PROXIES` | Optional on Kiiz: the proxy networks to trust, comma-separated (default `*`) |
 
 `.env.example` lists every setting the scaffold reads.
 
@@ -85,9 +83,18 @@ Run `mise tasks` to list them all.
 The app needs to trust its load balancer, so that rate limits count each visitor's IP and `short_url` uses the scheme visitors requested.
 
 - **Laravel Cloud:** nothing to set. Laravel trusts Cloud's proxy on its own.
-- **Kiiz:** set `KIIZ_CLOUD=true`, and set `APP_URL` to the app's public URL. The [kiiz-laravel-go](https://github.com/seithq/kiiz-laravel-go) package, installed in `bootstrap/app.go`, does the rest. Don't set `LARAVEL_CLOUD=true` there.
+- **Kiiz:** Kiiz sets `KIIZ_CLOUD=true` on every app, and the [kiiz-laravel-go](https://github.com/seithq/kiiz-laravel-go) package, installed in `bootstrap/app.go`, then trusts Kiiz's load balancer. On your own domain, set `APP_URL` to the app's public URL. Kiiz reserves every `KIIZ_*` name, so don't set those yourself, and don't set `LARAVEL_CLOUD=true` there.
 
-Locally, leave both unset.
+If a CDN sits in front of Kiiz's load balancer, list every proxy's network in `bootstrap/app.go`, since `KIIZ_TRUSTED_PROXIES` can't be set on Kiiz:
+
+```go
+Packages: []laravel.Package{kiiz.New(func(cfg *kiiz.Config) {
+	// The CDN's published ranges, then the network of Kiiz's load balancer.
+	cfg.Proxies = []string{"173.245.48.0/20", "10.0.0.0/8"}
+})},
+```
+
+Locally neither platform's variable is set, so the app trusts no proxy.
 
 ## License
 
