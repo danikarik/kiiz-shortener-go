@@ -4,7 +4,7 @@ go 1.27.5
 
 ignore ./node_modules
 
-require go.laravel.com v0.3.0
+require go.laravel.com v0.4.0
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
